@@ -1,0 +1,70 @@
+{
+  "users": [
+    {
+      "username": "Yee",
+      "password": "255",
+      "createdAt": 1797442529863
+    },
+    {
+      "username": "eye",
+      "password": "233",
+      "createdAt": 1797442985447
+    }
+  ],
+  "posts": [
+    {
+      "id": 1797443052927,
+      "author": "Yee",
+      "text": "",
+      "files": [
+        {
+          "originalName": "New Project [32C86D8].mp4",
+          "url": "/uploads/1797443035314-New Project [32C86D8].mp4",
+          "size": "36.80 MB",
+          "mimetype": "video/mp4"
+        }
+      ],
+      "time": "12:14 AM"
+    },
+    {
+      "id": 1797442558242,
+      "author": "Yee",
+      "text": "Hee",
+      "files": [
+        {
+          "originalName": "Screenshot_2026-12-17-00-01-17-412_com.android.chrome.jpg",
+          "url": "/uploads/1797442557804-Screenshot_2026-12-17-00-01-17-412_com.android.chrome.jpg",
+          "size": "0.36 MB",
+          "mimetype": "image/jpeg"
+        }
+      ],
+      "time": "12:05 AM"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1797443259733,
+      "sender": "eye",
+      "text": "hee",
+      "time": "12:17 AM"
+    },
+    {
+      "id": 1797443276344,
+      "sender": "Yee",
+      "text": "ဘာကြီးလဲဟ",
+      "time": "12:17 AM"
+    },
+    {
+      "id": 1797443284114,
+      "sender": "Yee",
+      "text": "ငါလိုးမ",
+      "time": "12:18 AM"
+    },
+    {
+      "id": 1797443288272,
+      "sender": "Yee",
+      "text": "Hehe",
+      "time": "12:18 AM"
+    }
+  ]
+}

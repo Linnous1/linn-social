@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linn Social</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="row">
+      <span class="brand">Linn Social</span>
+      <span id="roleBadge" class="pill">Public</span>
+      <span id="connBadge" class="pill">Wi-Fi</span>
+    </div>
+    <div class="row">
+      <span class="pill live-dot" id="liveCount">● 0 Online</span>
+      <button id="toggleRoleBtn">Role / Setup</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="setupPanel" class="panel">
+      <h2>Network & Identity Setup</h2>
+      <div class="row" style="margin-bottom:8px;">
+        <label class="muted">Connection:</label>
+        <select id="connMode">
+          <option value="wifi">Local Wi-Fi (Router)</option>
+          <option value="hotspot">Host Hotspot (Hotspot owner = Host)</option>
+        </select>
+        <button id="claimHostBtn">Claim Host</button>
+      </div>
+      <div class="row">
+        <input id="englishNameInput" type="text" placeholder="English Name (e.g. Ye Linn Oo)" style="flex:1; min-width:180px;" />
+        <button id="saveProfileBtn" class="primary">Set Name & ID</button>
+      </div>
+      <div class="muted" id="myIdDisplay" style="margin-top:6px;">ID: -</div>
+    </section>
+
+    <section id="hostStudio" class="panel hidden">
+      <h2>Host Studio (4 Categories + Pre-Review)</h2>
+      <div class="stack">
+        <select id="hostCategory">
+          <option value="news">1. News / Announcement (App Data)</option>
+          <option value="feed">2. Feed Post / Photo (App Data)</option>
+          <option value="shorts">3. Shorts & Song Videos (Stream)</option>
+          <option value="long">4. Long Videos (On-Demand)</option>
+        </select>
+        <input id="hostTitleInput" type="text" placeholder="Title / Headline" />
+        <textarea id="hostBodyInput" rows="2" placeholder="Text / Caption..."></textarea>
+        <input id="hostMediaRefInput" type="text" placeholder="Approved file/stream ref" />
+        <label class="row muted">
+          <input type="checkbox" id="hostPrivacyCheck" />
+          Confirmed approved shared item only (not private files).
+        </label>
+        <button id="openPreReviewBtn" class="primary">Pre-Review / Edit</button>
+      </div>
+      <div id="preReviewBox" class="card hidden" style="border-color: var(--warn);">
+        <h3>Pre-Review / Edit Preview</h3>
+        <div id="preReviewSummary" class="muted"></div>
+        <div class="stack" style="margin-top:8px;">
+          <input id="editTitleInput" type="text" placeholder="Edit title" />
+          <textarea id="editBodyInput" rows="2" placeholder="Edit text"></textarea>
+          <div class="row">
+            <button id="publishConfirmedBtn" class="ok">Publish</button>
+            <button id="cancelPreReviewBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-home" class="tab-view">
+      <div class="panel"><h2>Home — News & Feed</h2><div id="homeFeedList"></div></div>
+    </section>
+    <section id="tab-shorts" class="tab-view hidden">
+      <div class="panel"><h2>Shorts & Song Videos</h2><div id="shortsList"></div></div>
+    </section>
+    <section id="tab-long" class="tab-view hidden">
+      <div class="panel"><h2>Long Videos</h2><div id="longList"></div></div>
+    </section>
+    <section id="tab-messenger" class="tab-view hidden">
+      <div class="panel">
+        <h2>Messenger</h2>
+        <div class="muted" style="margin-bottom:8px;">Add request first before private chat.</div>
+        <div id="peerList"></div>
+      </div>
+      <div id="chatBox" class="panel hidden">
+        <h3 id="chatHeader">Private Chat</h3>
+        <div id="chatMessages" class="stack" style="max-height:220px; overflow:auto; margin-bottom:8px;"></div>
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Private message..." style="flex:1;" />
+          <button id="sendMsgBtn" class="primary">Send</button>
+        </div>
+      </div>
+    </section>
+    <section id="tab-profile" class="tab-view hidden">
+      <div class="panel">
+        <h2>Profile</h2>
+        <div id="coverBox" class="card" style="margin-top:0; background:#0b1324; border-style:dashed;">
+          <div class="muted" id="coverPreview">Cover: Default Hub Banner</div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div id="avatarBox" class="pill" style="padding:12px 14px; font-weight:700;">YL</div>
+          <div>
+            <strong id="pName">Ye Linn Oo</strong>
+            <div class="muted" id="pId">@yelinn-01</div>
+          </div>
+        </div>
+        <div class="stack" style="margin-top:10px;">
+          <input id="coverInput" type="text" placeholder="Cover text or image note" />
+          <input id="avatarInput" type="text" placeholder="Avatar initials (e.g. YL)" />
+          <textarea id="bioInput" rows="2" placeholder="Bio..."></textarea>
+          <button id="saveProfileCardBtn" class="primary">Save Profile</button>
+        </div>
+        <div class="muted" id="bioDisplay" style="margin-top:8px;">No bio yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button class="active" data-tab="home">Home</button>
+    <button data-tab="shorts">Shorts/Songs</button>
+    <button data-tab="long">Long Video</button>
+    <button data-tab="messenger">Messenger</button>
+    <button data-tab="profile">Profile</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

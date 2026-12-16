@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ray Linn</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f0f2f5; color: #1c1e21; padding-bottom: 65px; }
+    header {
+      background: #1877f2; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .brand { font-weight: 800; font-size: 19px; }
+    .status-pill { background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    .container { max-width: 600px; margin: 12px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 12px; }
+    input, textarea, button {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #ccd0d5;
+      margin-top: 6px; margin-bottom: 10px; font-size: 15px;
+    }
+    button { background: #1877f2; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #e4e6eb; color: #050505; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .offline { background: #9ca3af; }
+    
+    /* Horizontal Online Bar (Messenger Style) */
+    .online-bar { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0; }
+    .avatar-box { text-align: center; min-width: 64px; position: relative; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; background: #1877f2; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; margin: 0 auto 4px;
+      position: relative;
+    }
+    .avatar .dot { position: absolute; bottom: 1px; right: 1px; width: 13px; height: 13px; border: 2px solid #fff; }
+    .avatar-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Post & File Card */
+    .post-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .file-item {
+      background: #f7f8fa; border: 1px solid #e4e6eb; border-radius: 8px;
+      padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-sm { padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; display: inline-block; }
+    .btn-view { background: #e7f3ff; color: #1877f2; margin-right: 4px; }
+    .btn-dl { background: #1877f2; color: #fff; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      display: flex; border-top: 1px solid #ddd; height: 58px; z-index: 30;
+    }
+    .nav-btn {
+      flex: 1; border: none; background: none; color: #65676b; font-size: 14px;
+      margin: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .nav-btn.active { color: #1877f2; font-weight: 700; border-top: 2px solid #1877f2; }
+
+    /* Chat */
+    .chat-messages { height: calc(100vh - 230px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+    .msg { max-width: 80%; padding: 9px 12px; border-radius: 14px; font-size: 14px; background: #e4e6eb; align-self: flex-start; }
+    .msg.mine { background: #1877f2; color: #fff; align-self: flex-end; }
+    .msg-meta { font-size: 11px; opacity: 0.75; margin-bottom: 2px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Ray Linn</div>
+    <div class="status-pill" id="headerUser">အကောင့်မဝင်ရသေးပါ</div>
+  </header>
+
+  <!-- Auth Screen -->
+  <div class="container" id="authScreen">
+    <div class="card">
+      <h3 style="margin-top:0;">Ray Linn - အကောင့်ဝင်ရန် / အသစ်ဖွင့်ရန်</h3>
+      <p style="font-size:13px; color:#65676b;">အကောင့်မရှိသေးရင် နာမည်နဲ့ Password အသစ်ရိုက်ပြီး တန်းဖွင့်နိုင်ပါတယ်။</p>
+      <input type="text" id="username" placeholder="သင့်နာမည် (Username)" />
+      <input type="password" id="password" placeholder="လျှို့ဝှက်နံပါတ် (Password)" />
+      <button onclick="login()">ဝင်မည် / အကောင့်ဖွင့်မည်</button>
+    </div>
+  </div>
+
+  <!-- Main App Screen -->
+  <div class="container hidden" id="mainScreen">
+    <!-- Online Users Bar -->
+    <div class="card" style="padding: 10px 14px;">
+      <div style="font-size:12px; font-weight:600; color:#65676b; margin-bottom:6px;">Ray Linn အဖွဲ့ဝင်များ (အစိမ်း = Online)</div>
+      <div class="online-bar" id="onlineBar"></div>
+    </div>
+
+    <!-- Tab 1: Feed & File Share -->
+    <div id="tabFeed">
+      <div class="card">
+        <textarea id="postText" rows="2" placeholder="ဒေါင်းလာတဲ့ ဖိုင်အကြောင်း ရေးပါ..."></textarea>
+        <input type="file" id="fileInput" multiple />
+        <button id="uploadBtn" onclick="uploadPost()">ဖိုင်နှင့် Post တင်မည်</button>
+      </div>
+      <div id="feedContainer"></div>
+    </div>
+
+    <!-- Tab 2: Messenger Chat -->
+    <div id="tabChat" class="hidden">
+      <div class="card" style="padding:10px;">
+        <div class="chat-messages" id="chatContainer"></div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="chatInput" placeholder="စာရိုက်ပါ..." style="margin:0;" onkeypress="if(event.key==='Enter') sendMsg()" />
+          <button onclick="sendMsg()" style="width:90px; margin:0;">ပို့မည်</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Profile / Logout -->
+    <div id="tabProfile" class="hidden">
+      <div class="card">
+        <h3 id="profileName" style="margin-top:0;"></h3>
+        <p style="font-size:14px; color:#65676b;">သင်သည် Ray Linn Local Wi-Fi Host နှင့် ချိတ်ဆက်ထားပါသည်။</p>
+        <button class="secondary" onclick="logout()">အကောင့်မှ ထွက်မည် (Offline)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" onclick="switchTab('Feed', this)">🏠 Home / Files</button>
+    <button class="nav-btn" onclick="switchTab('Chat', this)">💬 Messenger</button>
+    <button class="nav-btn" onclick="switchTab('Profile', this)">👤 Account</button>
+  </div>
+
+  <script>
+    const socket = io();
+    let currentUser = localStorage.getItem('raylinn_user') || null;
+    let posts = [];
+    let messages = [];
+
+    if (currentUser) enterApp(currentUser);
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!username || !password) return alert('နာမည်နှင့် Password ထည့်ပါ');
+
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      localStorage.setItem('raylinn_user', data.username);
+      enterApp(data.username);
+    }
+
+    function enterApp(username) {
+      currentUser = username;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('headerUser').innerHTML = `<span class="dot online"></span> ${username}`;
+      document.getElementById('profileName').textContent = 'အကောင့်အမည်: ' + username;
+      socket.emit('user_online', username);
+    }
+
+    function logout() {
+      localStorage.removeItem('raylinn_user');
+      location.reload();
+    }
+
+    function switchTab(tab, btn) {
+      ['Feed', 'Chat', 'Profile'].forEach(t => document.getElementById('tab' + t).classList.add('hidden'));
+      document.getElementById('tab' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (tab === 'Chat') scrollChat();
+    }
+
+    async function uploadPost() {
+      const text = document.getElementById('postText').value.trim();
+      const files = document.getElementById('fileInput').files;
+      if (!text && files.length === 0) return alert('စာ သို့မဟုတ် ဖိုင် ရွေးပေးပါ');
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true; btn.textContent = 'တင်နေပါသည်...';
+
+      const formData = new FormData();
+      formData.append('author', currentUser);
+      formData.append('text', text);
+      for (let f of files) formData.append('files', f);
+
+      await fetch('/api/posts', { method: 'POST', body: formData });
+      document.getElementById('postText').value = '';
+      document.getElementById('fileInput').value = '';
+      btn.disabled = false; btn.textContent = 'ဖိုင်နှင့် Post တင်မည်';
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit('send_message', { sender: currentUser, text });
+      input.value = '';
+    }
+
+    socket.on('init_data', (data) => {
+      posts = data.posts;
+      messages = data.messages;
+      renderPosts();
+      renderMessages();
+    });
+
+    socket.on('new_post', (post) => {
+      posts.unshift(post);
+      renderPosts();
+    });
+
+    socket.on('receive_message', (msg) => {
+      messages.push(msg);
+      renderMessages();
+    });
+
+    socket.on('users_update', (users) => {
+      const bar = document.getElementById('onlineBar');
+      users.sort((a, b) => b.online - a.online);
+      bar.innerHTML = users.map(u => `
+        <div class="avatar-box">
+          <div class="avatar">
+            ${u.username.charAt(0).toUpperCase()}
+            <span class="dot ${u.online ? 'online' : 'offline'}"></span>
+          </div>
+          <div class="avatar-name">${u.username}</div>
+        </div>
+      `).join('');
+    });
+
+    function renderPosts() {
+      const el = document.getElementById('feedContainer');
+      el.innerHTML = posts.map(p => `
+        <div class="card">
+          <div class="post-header">
+            <strong>${p.author}</strong>
+            <span style="font-size:12px; color:#65676b;">${p.time}</span>
+          </div>
+          ${p.text ? `<div style="margin-bottom:8px; white-space:pre-wrap;">${p.text}</div>` : ''}
+          ${(p.files || []).map(f => `
+            <div class="file-item">
+              <div style="overflow:hidden; padding-right:8px;">
+                <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.originalName}</div>
+                <div style="font-size:12px; color:#65676b;">${f.size}</div>
+              </div>
+              <div style="white-space:nowrap;">
+                <a class="btn-sm btn-view" href="${f.url}" target="_blank">ကြည့်</a>
+                <a class="btn-sm btn-dl" href="${f.url}" download="${f.originalName}">ဒေါင်း</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderMessages() {
+      const el = document.getElementById('chatContainer');
+      el.innerHTML = messages.map(m => `
+        <div class="msg ${m.sender === currentUser ? 'mine' : ''}">
+          <div class="msg-meta">${m.sender} • ${m.time}</div>
+          <div>${m.text}</div>
+        </div>
+      `).join('');
+      scrollChat();
+    }
+
+    function scrollChat() {
+      const el = document.getElementById('chatContainer');
+      el.scrollTop = el.scrollHeight;
+    }
+  </script>
+</body>
+</html>
